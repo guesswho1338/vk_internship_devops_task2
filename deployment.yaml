@@ -1,0 +1,68 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: clickhouse
+  namespace: clickhouse
+  labels:
+    app: clickhouse
+spec:
+  # одна реплика - single инсталляция
+  replicas: 1
+  selector:
+    matchLabels:
+      app: clickhouse
+  template:
+    metadata:
+      labels:
+        app: clickhouse
+    spec:
+      containers:
+      - name: clickhouse
+        # указываем версию ClickHouse, можно менять
+        image: clickhouse/clickhouse-server:24.3
+
+        # порты которые открываем
+        ports:
+        # HTTP интерфейс
+        - containerPort: 8123
+          name: http
+        # нативный протокол
+        - containerPort: 9000
+          name: native
+
+        # ресурсы для контейнера (можно менять под свои нужды)
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "500m"
+          limits:
+            memory: "1Gi"
+            cpu: "1000m"
+
+        # монтируем конфиг с пользователями
+        volumeMounts:
+        - name: users-config
+          mountPath: /etc/clickhouse-server/users.d/
+          readOnly: true
+
+        # проверка, что контейнер живой
+        livenessProbe:
+          httpGet:
+            path: /ping
+            port: 8123
+          initialDelaySeconds: 30
+          periodSeconds: 10
+
+        # проверка, что контейнер готов принимать запросы
+        readinessProbe:
+          httpGet:
+            path: /ping
+            port: 8123
+          initialDelaySeconds: 5
+          periodSeconds: 5
+
+      # подключаем ConfigMap как volume
+      volumes:
+      - name: users-config
+        configMap:
+          name: clickhouse-users

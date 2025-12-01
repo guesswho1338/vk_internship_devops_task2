@@ -1,0 +1,30 @@
+# service.yaml
+# Сервис для доступа к ClickHouse внутри кластера
+# ClusterIP - доступен только внутри кластера
+# Для доступа снаружи будет использовать port-forward
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: clickhouse
+  namespace: clickhouse
+  labels:
+    app: clickhouse
+spec:
+  # тип сервиса - внутри кластера
+  type: ClusterIP
+
+  # к каким подам направлять трафик
+  selector:
+    app: clickhouse
+
+  # порты
+  ports:
+  # HTTP интерфейс (для REST запросов)
+  - name: http
+    port: 8123
+    targetPort: 8123
+  # нативный протокол (для clickhouse-client)
+  - name: native
+    port: 9000
+    targetPort: 9000

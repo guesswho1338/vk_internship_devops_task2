@@ -1,0 +1,8 @@
+# Создаём отдельный namespace чтобы не мусорить в default
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: clickhouse
+  labels:
+    app: clickhouse

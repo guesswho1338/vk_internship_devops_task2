@@ -1,0 +1,53 @@
+# Тут храним конфигурацию пользователей для ClickHouse
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: clickhouse-users
+  namespace: clickhouse
+data:
+  # файл с настройками пользователей
+  # ClickHouse читает его из папки /etc/clickhouse-server/users.d/
+  users.xml: |
+    <?xml version="1.0"?>
+    <clickhouse>
+        <!-- секция с пользователями -->
+        <users>
+            <!-- первый пользователь - admin -->
+            <admin>
+                <!-- пароль в открытом виде -->
+                <password>admin123</password>
+                <!-- откуда можно подключаться (отовсюду) -->
+                <networks>
+                    <ip>::/0</ip>
+                </networks>
+                <!-- профиль настроек -->
+                <profile>default</profile>
+                <!-- квота -->
+                <quota>default</quota>
+                <!-- полный доступ к управлению -->
+                <access_management>1</access_management>
+            </admin>
+
+            <!-- второй пользователь - analyst -->
+            <analyst>
+                <password>analyst456</password>
+                <networks>
+                    <ip>::/0</ip>
+                </networks>
+                <profile>default</profile>
+                <quota>default</quota>
+                <!-- без прав на управление, только чтение/запись данных -->
+                <access_management>0</access_management>
+            </analyst>
+            <default>
+                <password>default_pass</password>
+                <networks>
+                    <ip>::/0</ip>
+                </networks>
+                <profile>default</profile>
+                <quota>default</quota>
+                <access_management>1</access_management>
+            </default>
+        </users>
+    </clickhouse>
